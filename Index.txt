@@ -1,0 +1,76 @@
+<!-- index.html -->
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Control de Acceso Vehicular - LPR</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Sistemas de Control de Acceso LPR</h1>
+            <p>Monitoreo de cámaras en tiempo real y registro de vehículos</p>
+        </header>
+
+        <div class="dashboard-grid">
+            <!-- Sección de la "Cámara" -->
+            <main class="card camera-section">
+                <h2>Cámara de Acceso (Simulador)</h2>
+                <div class="camera-viewport">
+                    <div class="camera-overlay">Escaneando placa...</div>
+                    <div class="video-placeholder">[ VIDEO DE LA CÁMARA ]</div>
+                </div>
+                
+                <!-- Input para simular que la cámara lee una placa -->
+                <div class="simulation-controls">
+                    <label for="plate-input">Simular lectura de placa:</label>
+                    <div class="input-group">
+                        <input type="text" id="plate-input" placeholder="Ej: ABC123" maxlength="10">
+                        <button id="btn-entrada" class="btn btn-entry">Entrada</button>
+                        <button id="btn-salida" class="btn btn-exit">Salida</button>
+                    </div>
+                </div>
+            </main>
+
+            <!-- Sección de Alertas y Detalles del Vehículo Detectado -->
+            <aside class="card details-section">
+                <h2>Estado del Acceso</h2>
+                <div id="status-box" class="status-box idle">
+                    Esperando vehículo...
+                </div>
+                <div id="resident-info" class="resident-info hidden">
+                    <h3>Datos del Residente</h3>
+                    <p><strong>Nombre:</strong> <span id="res-nombre">-</span></p>
+                    <p><strong>Cédula:</strong> <span id="res-cedula">-</span></p>
+                    <p><strong>Ubicación:</strong> Bloque <span id="res-bloque">-</span>, Apto/Casa <span id="res-apto">-</span></p>
+                </div>
+            </aside>
+        </div>
+
+        <!-- Tabla de Historial Reciente -->
+        <section class="card history-section">
+            <h2>Historial de Entradas y Salidas</h2>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Fecha/Hora</th>
+                            <th>Placa</th>
+                            <th>Residente</th>
+                            <th>Bloque/Apto</th>
+                            <th>Evento</th>
+                        </tr>
+                    </thead>
+                    <tbody id="history-log">
+                        <!-- Las filas se insertarán dinámicamente con JS -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+
+    <script src="../js/main.js"></script>
+</body>
+</html>

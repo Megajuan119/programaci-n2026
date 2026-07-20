@@ -1,0 +1,128 @@
+// app.js
+
+// 1. Simulación de la Base de Datos de Residentes (Campos solicitados)
+const dbResidentes = [
+    {
+        placa: "ABC123",
+        nombre: "Juan Carlos Pérez",
+        cedula: "10203040",
+        bloque: "Torre A",
+        casa_apto: "Apto 402"
+    },
+    {
+        placa: "XYZ789",
+        nombre: "Diana Marcela Gómez",
+        cedula: "50607080",
+        bloque: "Manzana 3",
+        casa_apto: "Casa 15"
+    },
+    {
+        placa: "MOTO456",
+        nombre: "Santiago Restrepo",
+        cedula: "98765432",
+        bloque: "Torre C",
+        casa_apto: "Apto 101"
+    }
+];
+
+// 2. Elementos del DOM
+const plateInput = document.getElementById('plate-input');
+const btnEntrada = document.getElementById('btn-entrada');
+const btnSalida = document.getElementById('btn-salida');
+const statusBox = document.getElementById('status-box');
+const residentInfo = document.getElementById('resident-info');
+const historyLog = document.getElementById('history-log');
+
+// Referencias de texto del residente
+const resNombre = document.getElementById('res-nombre');
+const resCedula = document.getElementById('res-cedula');
+const resBloque = document.getElementById('res-bloque');
+const resApto = document.getElementById('res-apto');
+
+// 3. Función principal para procesar el vehículo
+function procesarVehiculo(evento) {
+    const placaBuscada = plateInput.value.trim().toUpperCase();
+
+    if (!placaBuscada) {
+        alert("Por favor, ingrese o simule una placa.");
+        return;
+    }
+
+    // Consulta SQL Simulada: SELECT * FROM residentes WHERE placa = ?
+    const residente = dbResidentes.find(r => r.placa === placaBuscada);
+
+    if (residente) {
+        // Acceso Permitido
+        mostrarEstado(true, `ACCESO PERMITIDO - ${evento}`);
+        mostrarDatosResidente(residente);
+        agregarAlHistorial(placaBuscada, residente, evento);
+    } else {
+        // Acceso Denegado (No registrado en BD)
+        mostrarEstado(false, "ACCESO DENEGADO - Vehículo No Registrado");
+        ocultarDatosResidente();
+        agregarAlHistorial(placaBuscada, null, evento);
+    }
+
+    // Limpiar input de simulación
+    plateInput.value = "";
+}
+
+// 4. Funciones Auxiliares de UI
+function mostrarEstado(autorizado, mensaje) {
+    statusBox.className = `status-box ${autorizado ? 'granted' : 'denied'}`;
+    statusBox.textContent = mensaje;
+}
+
+function mostrarDatosResidente(residente) {
+    resNombre.textContent = residente.nombre;
+    resCedula.textContent = residente.cedula;
+    resBloque.textContent = residente.bloque;
+    resApto.textContent = residente.casa_apto;
+    residentInfo.classList.remove('hidden');
+}
+
+function ocultarDatosResidente() {
+    residentInfo.classList.add('hidden');
+}
+
+function agregarAlHistorial(placa, residente, evento) {
+    const ahora = new Date();
+    const horaFormateada = ahora.toLocaleDateString() + ' ' + ahora.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit', second:'2-digit'});
+    
+    const fila = document.createElement('tr');
+    
+    const colFecha = document.createElement('td');
+    colFecha.textContent = horaFormateada;
+    
+    const colPlaca = document.createElement('td');
+    colPlaca.innerHTML = `<strong>${placa}</strong>`;
+    
+    const colNombre = document.createElement('td');
+    colNombre.textContent = residente ? residente.nombre : "DESCONOCIDO";
+    
+    const colUbicacion = document.createElement('td');
+    colUbicacion.textContent = residente ? `${residente.bloque} - ${residente.casa_apto}` : "N/A";
+    
+    const colEvento = document.createElement('td');
+    colEvento.innerHTML = `<span class="badge ${evento.toLowerCase()}">${evento}</span>`;
+    
+    fila.appendChild(colFecha);
+    fila.appendChild(colPlaca);
+    fila.appendChild(colNombre);
+    fila.appendChild(colUbicacion);
+    fila.appendChild(colEvento);
+    
+    // Insertar al inicio de la tabla
+    historyLog.insertBefore(fila, historyLog.firstChild);
+}
+
+// 5. Listeners de eventos
+btnEntrada.addEventListener('click', () => procesarVehiculo('ENTRADA'));
+btnSalida.addEventListener('click', () => procesarVehiculo('SALIDA'));
+
+// Permitir presionar "Enter" en el input
+plateInput.addEventListener('keypress', (e) => {
+    if (e.key === 'Enter') {
+        procesarVehiculo('ENTRADA'); // Por defecto toma Entrada al dar Enter
+    }
+});
